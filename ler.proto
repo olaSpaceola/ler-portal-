@@ -1,0 +1,74 @@
+syntax = "proto3";
+package ler;
+
+option go_package = "ler-portal/proto";
+
+service LIExporter {
+  rpc SubmitIntercept(InterceptRequest) returns (InterceptResponse);
+  // Add streaming if needed: rpc InterceptStream(stream InterceptRequest) returns (stream InterceptResponse);
+}
+
+message InterceptRequest {
+  string target_id = 1;
+  string request_type = 2; // e.g., "intercept"
+  // Add fields from XML schema: facility_id, authorization_id, etc.
+  string facility_id = 3;
+  string authorization_id = 4;
+  string facility_type = 5;
+  string authorization_date = 6;
+  string expiration_date = 7;
+  string action_code = 8;
+  string identifier_type = 9;
+  string verification_data = 10;
+  string provider = 11;
+  string status = 12;
+}
+
+message InterceptResponse {
+  string status = 1;
+  string message = 2;
+}
+
+// Similar services for NBRExporter and DataHub
+service NBRExporter {
+  rpc SubmitIPSession(IPSessionRequest) returns (IPSessionResponse);
+}
+
+message IPSessionRequest {
+  string utid = 1;
+  string request_type = 2;
+  string timestamp = 3;
+  float search_time = 4;
+}
+
+message IPSessionResponse {
+  repeated NBRRecord records = 1; // List of records
+
+}
+message NBRRecord {
+  string timestamp = 1;
+  string eventType = 2;
+  string sourceIP = 3;
+  int32 sourcePort = 4;
+  string natIP = 5;
+  int32 natPort = 6;
+  string protocol = 7;
+  string utId = 8;
+  string country = 9;
+  string countryOfLocation = 10;
+  string countryOfServiceAddress = 11;
+  string cellId = 12;
+}
+
+service DataHub {
+  rpc SubmitPII(PIIRequest) returns (PIIResponse);
+}
+
+message PIIRequest {
+  string utid = 1; // For KYC/PII lookup
+  string request_type = 2; // e.g., "pii"
+}
+
+message PIIResponse {
+  string kyc_data = 1; // JSON string of PII/KYC
+}
